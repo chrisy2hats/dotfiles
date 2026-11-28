@@ -50,7 +50,7 @@ then
 			fi
 		elif which nixos-rebuild >/dev/null; then
 			echo "Updating nixos-rebuild"
-			sudo nixos-rebuild switch --upgrade
+			sudo bash -c "nixos-rebuild switch --upgrade; nix-collect-garbage --delete-older-than 7d"
 		elif which steamos-update >/dev/null; then
 			echo "Updating SteamOS"
 			steamos-update

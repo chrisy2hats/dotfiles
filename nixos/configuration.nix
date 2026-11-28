@@ -16,11 +16,17 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  networking.hostName = "kevin"; # Define your hostname.
-  networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-  networking.networkmanager.enable = true;
+  networking = {
+    hostName = "kevin";
+    wireless.enable = true;
+    networkmanager.enable = true;
+    firewall = {
+      allowedTCPPorts = [ 22 25565 ];
+      allowedUDPPorts = [ 25565 ];
+    };
+  };
 
-  # Set your time zone.
+
   time.timeZone = "Europe/London";
 
   # Select internationalisation properties.
@@ -38,11 +44,38 @@
     LC_TIME = "en_GB.UTF-8";
   };
 
-  services.xserver = {
-    enable = true;
-    excludePackages = with pkgs; [
-       xterm
-    ];
+  services = {
+    printing.enable = false;
+    pulseaudio.enable = false;
+    pipewire = {
+      enable = true;
+      alsa.enable = true;
+      alsa.support32Bit = true;
+      pulse.enable = true;
+    };
+
+    openssh = {
+      enable = false;
+      settings.PasswordAuthentication = false;
+      settings.PubKeyAuthentication = true;
+    };
+
+    xserver = {
+      enable = true;
+      excludePackages = with pkgs; [
+         xterm
+      ];
+
+      # Configure keymap
+      xkb = {
+        layout = "gb";
+        variant = "";
+      };
+    };
+
+    # Enable the KDE Plasma Desktop Environment.
+    displayManager.sddm.enable = true;
+    desktopManager.plasma6.enable = true;
   };
 
 
@@ -52,35 +85,18 @@
     noto-fonts-color-emoji
   ];
 
-  # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     elisa
     qrca
   ];
 
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "gb";
-    variant = "";
-  };
-
   # Configure console keymap
   console.keyMap = "uk";
 
-  services.printing.enable = false;
 
-  # Enable sound with pipewire.
-  services.pulseaudio.enable = false;
+  # Enable rtkit. Allows userspace audio to have soft realtime priority
   security.rtkit.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
 
   users.users."chris" = {
     isNormalUser = true;
@@ -113,6 +129,7 @@
     ];
   };
 
+  # Enable KDE start menu find user procedurally installed flatpaks
   environment.extraInit = ''
     export XDG_DATA_DIRS="$XDG_DATA_DIRS:/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share"
   '';
@@ -142,15 +159,6 @@
     enable = false;
     pinentryPackage = pkgs.pinentry-qt;
   };
-
-  services.openssh = {
-    enable = false;
-    settings.PasswordAuthentication = false;
-    settings.PubKeyAuthentication = true;
-  };
-
-  networking.firewall.allowedTCPPorts = [ 22 25565 ];
-  networking.firewall.allowedUDPPorts = [ 25565 ];
 
   # This option defines the first version of NixOS you have installed on this particular machine,
   # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.

@@ -104,7 +104,6 @@
     extraGroups = [ "networkmanager" "wheel" ];
     packages = with pkgs; [
       kdePackages.kate
-      firefox
       terminator
       cargo
       vim

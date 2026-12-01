@@ -107,6 +107,7 @@
       terminator
       cargo
       vim
+      file
       pinentry-qt
       gnupg
       sshfs

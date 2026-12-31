@@ -107,6 +107,7 @@
       terminator
       cargo
       vim
+      zip
       file
       pinentry-qt
       gnupg
